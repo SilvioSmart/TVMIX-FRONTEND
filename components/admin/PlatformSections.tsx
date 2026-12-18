@@ -18,6 +18,7 @@ import { CatalogSection } from "./CatalogSection";
 import { ContentSection, Header, Input } from "./ContentSection";
 import { ResourceState } from "./AdminResourceUI";
 import { LoadingSection } from "./LoadingSection";
+import { Archive } from "./Archive";
 import { RouteConfigSection } from "./RouteConfigSection";
 import { AppearanceCarouselConfigSection } from "./AppearanceCarouselConfigSection";
 import { AppearanceMenuConfigSection } from "./AppearanceMenuConfigSection";
@@ -54,6 +55,7 @@ type Props = {
 export function PlatformSections({ section, activeContent, appearanceSection, activeLive, activeNews, appearanceMenu, onSelectLive, onNotify }: Props) {
   if (section === "content") {
     if (activeContent === "loading") return <LoadingSection onNotify={onNotify} />;
+    if (activeContent === "archive") return <Archive />;
     if (activeContent === "route-cfg") return <RouteConfigSection onNotify={onNotify} />;
     return <ContentSection onNotify={onNotify} />;
   }

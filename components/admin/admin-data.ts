@@ -21,7 +21,7 @@ export type AdminSection =
   | "appearance"
   | "settings";
 
-export type ContentSubnavKey = "loading" | "route-cfg" | "library";
+export type ContentSubnavKey = "loading" | "route-cfg" | "library" | "archive";
 export type ContentSubnavItem = {
   key: ContentSubnavKey;
   label: string;
@@ -71,6 +71,7 @@ export const liveMenu: LiveSubnavItem[] = [
 export const contentMenu: ContentSubnavItem[] = [
   { key: "loading", label: "LOADING", description: "Caricamento file originali e import remoto" },
   { key: "library", label: "LIBRERIA", description: "Archivio contenuti, catalogo e conversioni" },
+  { key: "archive", label: "Archivio R2", description: "Cartelle, anteprime e verifica dei file" },
   { key: "route-cfg", label: "ROUTE CFG", description: "Rotte SSH, SFTP, Rsync e mount per import esterni" },
 ];
 
