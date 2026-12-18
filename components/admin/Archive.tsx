@@ -2,7 +2,12 @@
 import { useEffect, useState, useRef } from "react";
 import Hls from "hls.js";
 import { Folder, FileVideo, RefreshCw } from "lucide-react";
-import { adminRequest, formatDate } from "./admin-api";
+import {
+  adminRequest,
+  formatDate,
+  uploadFileToR2,
+  type MediaUploadSession,
+} from "./admin-api";
 
 type Item = {
   id: string;
@@ -24,6 +29,11 @@ type Item = {
 type Data = {
   rows: Item[];
   uploads: {
+    id: string;
+    fileName: string;
+    count: number;
+    total: number;
+    active: boolean | null;
     objectKey: string;
     status: string;
     updatedAt: string;
@@ -60,6 +70,63 @@ export function Archive() {
     [error, warn] = useState(""),
     [page, paginate] = useState(0);
   const running = useRef(false);
+  const [message, report] = useState("");
+  function manage(u: Data["uploads"][number], file?: File) {
+    if (file && (file.name !== u.fileName || file.size !== u.size)) {
+      warn(
+        "Seleziona il file originale " + u.fileName + " di " + u.size + " byte",
+      );
+      return;
+    }
+    if (
+      !file &&
+      !confirm(
+        u.active
+          ? "Eliminare definitivamente le parti incomplete di " +
+              u.fileName +
+              "? Il file finale non viene eliminato."
+          : "Chiudere la sessione scaduta di " +
+              u.fileName +
+              "? Non ci sono parti su R2.",
+      )
+    )
+      return;
+    report("");
+    void run(async () => {
+      const op = file
+        ? u.active
+          ? "resume"
+          : "restart"
+        : u.active
+          ? "abort"
+          : "close";
+      const result = await adminRequest<{
+        scope: "video" | "tg9_video";
+        session: MediaUploadSession;
+      }>("archive/session", {
+        method: "POST",
+        body: JSON.stringify({ id: u.id, updatedAt: u.updatedAt, op }),
+      });
+      if (file) {
+        try {
+          await uploadFileToR2(
+            file,
+            (n) => report(file.name + " · " + n + "%"),
+            undefined,
+            {
+              resumeSession: result.session,
+              scope: result.scope,
+              keepSessionOnFailure: true,
+            },
+          );
+          report(file.name + " · caricamento completato");
+        } catch (e) {
+          report("");
+          throw e;
+        }
+      } else report(u.active ? "Parti eliminate" : "Sessione chiusa");
+    });
+  }
   useEffect(() => {
     const el = player.current;
     if (!el || !preview) return;
@@ -227,12 +294,54 @@ export function Archive() {
       )}
       {tab === 3 ? (
         <div>
-          <p>Sessioni in corso o fallite · riprendi da Loading</p>
-          {data.uploads.map((u, i) => (
-            <p key={i} className="border-b border-slate-700 py-3 break-all">
+          <p>
+            Seleziona lo stesso file originale. Non avviare la ripresa se il
+            trasferimento è ancora attivo in un’altra finestra.
+          </p>
+          <p role="status" className="text-sky-300">
+            {message}
+          </p>
+          {data.uploads.map((u) => (
+            <fieldset
+              disabled={busy || u.active === null}
+              key={u.id}
+              className="border-b border-slate-700 py-3 break-all"
+            >
               {u.objectKey} · {u.status} · {size(u.size)} ·{" "}
               {formatDate(u.updatedAt)}
-            </p>
+              <p className="my-2">
+                {u.active === null
+                  ? "R2 non verificabile"
+                  : (u.active ? "Sessione presente" : "Sessione scaduta") +
+                    " · " +
+                    u.count +
+                    " / " +
+                    u.total +
+                    " parti recuperabili"}
+              </p>
+              {u.active !== null && (
+                <div className="flex flex-wrap gap-3">
+                  <label className={button + " cursor-pointer text-sky-300"}>
+                    {u.active ? "Riprendi" : "Ricarica da zero"}
+                    <input
+                      type="file"
+                      className="sr-only"
+                      onChange={(ev) => {
+                        const f = ev.target.files?.[0];
+                        ev.target.value = "";
+                        if (f) manage(u, f);
+                      }}
+                    />
+                  </label>
+                  <button
+                    className={button + " text-red-300"}
+                    onClick={() => manage(u)}
+                  >
+                    {u.active ? "Elimina tronconi" : "Chiudi sessione"}
+                  </button>
+                </div>
+              )}
+            </fieldset>
           ))}
           {!data.uploads.length && !busy && "Nessuna sessione aperta"}
         </div>
