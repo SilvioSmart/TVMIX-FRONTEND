@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import Hls from "hls.js";
-import { Folder, FileVideo, RefreshCw } from "lucide-react";
+import { ChevronRight, Folder, FileVideo, RefreshCw } from "lucide-react";
 import {
   adminRequest,
   formatDate,
@@ -234,6 +234,16 @@ export function Archive() {
       hashes.set(e.etag, (hashes.get(e.etag) || 0) + 1);
   }
   const paths = [...folders.keys()].sort();
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const parentOf = (p: string) => p.substring(0, p.lastIndexOf("/"));
+  const branches = new Set(paths.filter(Boolean).map(parentOf));
+  const visiblePaths = paths.filter((p) => {
+    while (p) {
+      p = parentOf(p);
+      if (collapsed.has(p)) return false;
+    }
+    return true;
+  });
   const results = files
     .filter(
       (e) =>
@@ -266,7 +276,7 @@ export function Archive() {
   return (
     <section className="space-y-4 rounded-xl border border-slate-700 bg-[#071321] p-4 text-sm text-slate-200">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Archivio R2</h2>
+        <h2 className="text-xl font-semibold">ARCHIVIO R2</h2>
         <button className={button} disabled={busy} onClick={() => void run()}>
           <RefreshCw className="inline" size={16} />{" "}
           {busy ? "Sincronizzazione…" : "Aggiorna"}
@@ -348,33 +358,73 @@ export function Archive() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
           <aside className="max-h-64 overflow-auto lg:max-h-[65vh]">
-            {paths.map((p) => (
+            <div className="sticky top-0 z-10 flex gap-2 bg-[#071321] py-2 text-xs">
+              <button className={button} onClick={() => setCollapsed(branches)}>
+                Comprimi tutto
+              </button>
               <button
+                className={button}
+                onClick={() => setCollapsed(new Set())}
+              >
+                Espandi tutto
+              </button>
+            </div>
+            {visiblePaths.map((p) => (
+              <div
                 key={p}
-                className={
-                  "flex w-full items-center gap-2 rounded p-2 text-left hover:bg-sky-900 " +
-                  (folder === p && tab === 0 ? "bg-sky-950" : "")
-                }
+                className="flex items-center"
                 style={{
-                  paddingLeft: p ? Math.min(48, p.split("/").length * 12) : 4,
-                }}
-                onClick={() => navigate(0, p)}
-                title={p}
-                onDragOver={(ev) => ev.preventDefault()}
-                onDrop={(ev) => {
-                  ev.preventDefault();
-                  const id = ev.dataTransfer.getData("application/x-tvmix");
-                  if (id) act("move", p, ids.includes(id) ? ids : [id]);
+                  paddingLeft: p ? Math.min(48, p.split("/").length * 12) : 0,
                 }}
               >
-                <Folder size={16} className="shrink-0 text-sky-400" />
-                <span className="truncate">
-                  {p.split("/").pop() || "Archivio"}
-                </span>
-                <small className="ml-auto whitespace-nowrap">
-                  {size(folders.get(p)!)}
-                </small>
-              </button>
+                {branches.has(p) ? (
+                  <button
+                    aria-expanded={!collapsed.has(p)}
+                    aria-label={
+                      (collapsed.has(p) ? "Espandi " : "Comprimi ") +
+                      (p || "ARCHIVIO R2")
+                    }
+                    className="shrink-0 rounded p-1 text-sky-300 hover:bg-sky-900"
+                    onClick={() =>
+                      setCollapsed((prev) => {
+                        const next = new Set(prev);
+                        if (next.has(p)) next.delete(p);
+                        else next.add(p);
+                        return next;
+                      })
+                    }
+                  >
+                    <ChevronRight
+                      size={16}
+                      className={collapsed.has(p) ? "" : "rotate-90"}
+                    />
+                  </button>
+                ) : (
+                  <span className="w-6 shrink-0" />
+                )}
+                <button
+                  className={
+                    "flex min-w-0 flex-1 items-center gap-2 rounded p-2 text-left hover:bg-sky-900 " +
+                    (folder === p && tab === 0 ? "bg-sky-950" : "")
+                  }
+                  onClick={() => navigate(0, p)}
+                  title={p}
+                  onDragOver={(ev) => ev.preventDefault()}
+                  onDrop={(ev) => {
+                    ev.preventDefault();
+                    const id = ev.dataTransfer.getData("application/x-tvmix");
+                    if (id) act("move", p, ids.includes(id) ? ids : [id]);
+                  }}
+                >
+                  <Folder size={16} className="shrink-0 text-sky-400" />
+                  <span className="truncate">
+                    {p.split("/").pop() || "ARCHIVIO R2"}
+                  </span>
+                  <small className="ml-auto whitespace-nowrap">
+                    {size(folders.get(p)!)}
+                  </small>
+                </button>
+              </div>
             ))}
           </aside>
           <div className="min-w-0 space-y-3">
