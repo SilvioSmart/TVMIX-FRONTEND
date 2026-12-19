@@ -45,7 +45,6 @@ export function AdminSidebar({
   const appearanceOpen = active === "appearance";
   const liveOpen = active === "live";
   const newsOpen = active === "news";
-  const contentOpen = active === "content";
 
   return (
     <>
@@ -84,7 +83,7 @@ export function AdminSidebar({
             const Icon = item.icon;
             const selected = active === item.id;
             const isAppearance = item.id === "appearance";
-            const isContent = item.id === "content";
+            const isContent = item.id === "content" || item.id === "configuration";
             const isLive = item.id === "live";
             const isNews = item.id === "news";
             const children = isAppearance ? appearanceMenu : item.children;
@@ -125,7 +124,7 @@ export function AdminSidebar({
                   ) : null}
                 </button>
 
-                {!collapsed && ((isAppearance && appearanceOpen) || (isLive && liveOpen) || (isContent && contentOpen) || (isNews && newsOpen)) && children?.length ? (
+                {!collapsed && ((isAppearance && appearanceOpen) || (isLive && liveOpen) || (isContent && selected) || (isNews && newsOpen)) && children?.length ? (
                   <div className="ml-4 mt-2 space-y-1 border-l border-[#1d3044] pl-3">
                     {children.map((child) => {
                       const childSelected = isAppearance

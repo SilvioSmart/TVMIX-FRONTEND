@@ -53,10 +53,11 @@ type Props = {
 };
 
 export function PlatformSections({ section, activeContent, appearanceSection, activeLive, activeNews, appearanceMenu, onSelectLive, onNotify }: Props) {
+  if (section === "configuration") {
+    return activeContent === "route-cfg" ? <RouteConfigSection onNotify={onNotify} /> : <Archive />;
+  }
   if (section === "content") {
     if (activeContent === "loading") return <LoadingSection onNotify={onNotify} />;
-    if (activeContent === "archive") return <Archive />;
-    if (activeContent === "route-cfg") return <RouteConfigSection onNotify={onNotify} />;
     return <ContentSection onNotify={onNotify} />;
   }
   if (section === "live") return <LiveSection activeMode={activeLive} onModeChange={onSelectLive} onNotify={onNotify} />;

@@ -7,6 +7,7 @@ import {
   Palette,
   Radio,
   Settings,
+  SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
 import type { AppearanceMenuKey, LiveStream } from "./admin-api";
@@ -14,6 +15,7 @@ import type { AppearanceMenuKey, LiveStream } from "./admin-api";
 export type AdminSection =
   | "overview"
   | "content"
+  | "configuration"
   | "live"
   | "news"
   | "catalog"
@@ -71,8 +73,11 @@ export const liveMenu: LiveSubnavItem[] = [
 export const contentMenu: ContentSubnavItem[] = [
   { key: "loading", label: "LOADING", description: "Caricamento file originali e import remoto" },
   { key: "library", label: "LIBRERIA", description: "Archivio contenuti, catalogo e conversioni" },
+];
+
+const configurationMenu: ContentSubnavItem[] = [
   { key: "archive", label: "ARCHIVIO R2", description: "Cartelle, anteprime e verifica dei file" },
-  { key: "route-cfg", label: "ROUTE CFG", description: "Rotte SSH, SFTP, Rsync e mount per import esterni" },
+  { key: "route-cfg", label: "EXT ACCESS", description: "Rotte SSH, SFTP, Rsync e mount per import esterni" },
 ];
 
 export const newsMenu: NewsSubnavItem[] = [
@@ -84,6 +89,7 @@ export const newsMenu: NewsSubnavItem[] = [
 export const navigation: NavItem[] = [
   { id: "overview", label: "Panoramica", icon: Home },
   { id: "content", label: "Contenuti", icon: Clapperboard, children: contentMenu },
+  { id: "configuration", label: "CONFIGURAZIONI", icon: SlidersHorizontal, children: configurationMenu },
   { id: "live", label: "Dirette TV", icon: Radio, children: liveMenu },
   { id: "news", label: "News", icon: Newspaper, children: newsMenu },
   { id: "catalog", label: "Catalogo", icon: FolderOpen },

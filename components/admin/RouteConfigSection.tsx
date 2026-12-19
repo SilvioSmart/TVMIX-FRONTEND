@@ -64,7 +64,7 @@ export function RouteConfigSection({ onNotify }: Props) {
 
   return (
     <div className="space-y-5">
-      <Header title="ROUTE CFG" description="Configura rotte esterne FTP, SSH, SFTP, Rsync, mount locali e percorsi import usati da Loading.">
+      <Header title="EXT ACCESS" description="Configura rotte esterne FTP, SSH, SFTP, Rsync, mount locali e percorsi import usati da Loading.">
         <button type="button" className="admin-primary-button" onClick={() => setEditing(null)}>
           <Plus size={17} /> Nuova rotta
         </button>

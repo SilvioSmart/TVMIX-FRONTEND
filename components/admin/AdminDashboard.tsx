@@ -28,6 +28,7 @@ function canUseSection(user: AdminUser, section: AdminSection) {
   if (user.role === "ADMIN") return true;
   if (section === "overview") return true;
   if (section === "users") return user.permissions.includes("USERS_MANAGE");
+  if (section === "configuration") return user.permissions.includes("CONTENT_MANAGE") || (user.role === "EDITOR" && user.permissions.includes("CONTENT_VIEW"));
   if (section === "content") {
     return user.permissions.includes("CONTENT_VIEW") || user.permissions.includes("CONTENT_MANAGE");
   }
@@ -43,7 +44,9 @@ function canUseSection(user: AdminUser, section: AdminSection) {
 
 export function AdminDashboard({ user }: { user: AdminUser }) {
   const [active, setActive] = useState<AdminSection>("overview");
-  const [activeContent, setActiveContent] = useState<ContentSubnavKey>("loading");
+  const [content, setContent] = useState<ContentSubnavKey>("loading");
+  const [configuration, setConfiguration] = useState<ContentSubnavKey>("archive");
+  const activeContent = active === "configuration" ? configuration : content;
   const [activeAppearance, setActiveAppearance] = useState<AppearanceMenuKey>("logo-name");
   const [activeLive, setActiveLive] = useState<LiveSubnavKey>("LIVE_STREAMING");
   const [activeNews, setActiveNews] = useState<NewsSubnavKey>("9notice");
@@ -126,8 +129,8 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
           setActiveAppearance(section);
         }}
         onSelectContent={(section) => {
-          setActive("content");
-          setActiveContent(section);
+          if (active === "configuration") setConfiguration(section);
+          else setContent(section);
         }}
         onSelectLive={(section) => {
           setActive("live");
