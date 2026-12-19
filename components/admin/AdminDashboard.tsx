@@ -129,8 +129,13 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
           setActiveAppearance(section);
         }}
         onSelectContent={(section) => {
-          if (active === "configuration") setConfiguration(section);
-          else setContent(section);
+          if (section === "archive" || section === "route-cfg") {
+            setActive("configuration");
+            setConfiguration(section);
+          } else {
+            setActive("content");
+            setContent(section);
+          }
         }}
         onSelectLive={(section) => {
           setActive("live");
@@ -153,7 +158,7 @@ export function AdminDashboard({ user }: { user: AdminUser }) {
           <button
             type="button"
             aria-label="Apri menu"
-            onClick={() => setMobileOpen(true)}
+            onClick={() => { setCollapsed(false); setMobileOpen(true); }}
             className="mr-3 grid size-10 shrink-0 place-items-center rounded-lg border border-[#26394d] text-slate-300 lg:hidden"
           >
             <Menu size={19} />

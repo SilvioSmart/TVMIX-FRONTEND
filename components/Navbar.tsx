@@ -60,7 +60,7 @@ export function Navbar({ links = fallbackLinks, brand }: NavbarProps) {
       </nav>
 
       {open ? (
-        <div className="border-t border-white/10 bg-ink px-5 py-5 md:hidden">
+        <div className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-white/10 bg-ink px-5 py-5 md:hidden">
           <div className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <div key={link.id} className="rounded-lg">
@@ -101,9 +101,23 @@ export function Navbar({ links = fallbackLinks, brand }: NavbarProps) {
 
 function DesktopNavItem({ link }: { link: NavigationItem }) {
   const hasChildren = Boolean(link.children?.length);
+  const [expanded, setExpanded] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const visible = expanded || hovered;
+  function close() {
+    setHovered(false);
+    setExpanded(false);
+  }
 
   return (
-    <div className="group/nav relative">
+    <div className="relative flex items-center"
+      onPointerEnter={e => { if (e.pointerType === "mouse") setHovered(true); }}
+      onPointerLeave={e => { if (e.pointerType === "mouse") setHovered(false); }}
+      onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}
+      onKeyDown={e => { if (e.key === "Escape") {
+        e.currentTarget.querySelector("button")?.focus();
+        close();
+      } }}>
       <a
         href={link.url}
         target={link.external ? "_blank" : undefined}
@@ -111,14 +125,20 @@ function DesktopNavItem({ link }: { link: NavigationItem }) {
         className="inline-flex items-center gap-1 text-sm font-semibold text-white/78 transition hover:text-white"
       >
         {link.label}
-        {hasChildren ? <ChevronDown size={14} className="transition group-hover/nav:rotate-180" /> : null}
       </a>
       {hasChildren ? (
-        <div className="pointer-events-none absolute left-0 top-full z-50 min-w-48 translate-y-3 rounded-xl border border-white/10 bg-ink/96 p-2 opacity-0 shadow-[0_20px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl transition group-hover/nav:pointer-events-auto group-hover/nav:translate-y-2 group-hover/nav:opacity-100 group-focus-within/nav:pointer-events-auto group-focus-within/nav:translate-y-2 group-focus-within/nav:opacity-100">
+        <>
+        <button type="button" aria-label={"Sottomenu " + link.label} aria-expanded={visible}
+          className="p-2 text-white" onClick={e => { e.currentTarget.focus(); if (expanded) close(); else setExpanded(true); }}>
+          <ChevronDown size={14} className={visible ? "rotate-180" : ""} />
+        </button>
+        <div hidden={!visible} className="absolute left-0 top-full z-50 min-w-48 pt-2">
+        <div className="max-h-[70dvh] overflow-y-auto rounded-xl border border-white/10 bg-ink p-2 shadow-xl">
           {link.children?.map((child) => (
             <a
               key={child.id}
               href={child.url}
+              onClick={close}
               target={child.external ? "_blank" : undefined}
               rel={child.external ? "noreferrer" : undefined}
               className="block rounded-lg px-3 py-2 text-sm font-semibold text-white/68 transition hover:bg-white/5 hover:text-white"
@@ -127,6 +147,8 @@ function DesktopNavItem({ link }: { link: NavigationItem }) {
             </a>
           ))}
         </div>
+        </div>
+        </>
       ) : null}
     </div>
   );

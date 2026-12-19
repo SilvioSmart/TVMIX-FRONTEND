@@ -93,9 +93,10 @@ export function AdminSidebar({
                 <button
                   type="button"
                   title={collapsed ? item.label : undefined}
-                  aria-expanded={children?.length ? selected : undefined}
+                  aria-expanded={children?.length ? selected && !collapsed : undefined}
                   aria-selected={selected}
                   onClick={() => {
+                    if (collapsed && children?.length) onCollapse();
                     onSelect(item.id);
                     if (!isAppearance && !isLive && !isContent && !isNews) onMobileClose();
                   }}
