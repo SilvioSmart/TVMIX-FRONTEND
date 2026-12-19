@@ -24,6 +24,12 @@ type Item = {
   missing: boolean;
   locked: boolean;
   original: boolean;
+  media?: {
+    available: boolean;
+    status: string;
+    thumbnail: string | null;
+    qualities: string[];
+  } | null;
   url: string;
 };
 type Data = {
@@ -218,8 +224,19 @@ export function Archive() {
   }
   const folders = new Map<string, number>([["", 0]]);
   const hashes = new Map<string, number>();
-  const files = data.rows.filter((e) => !e.directory);
-  for (const e of data.rows) {
+  const [technical, setTechnical] = useState(false);
+  const isTechnical = (path: string) =>
+    /(^|\/)hls(\/|$)|\.m3u8(\/|$)/i.test(path);
+  const rows = data.rows.filter(
+    (e) =>
+      technical ||
+      (!e.locked &&
+        !isTechnical(e.key) &&
+        !isTechnical(join(e.folder, e.name))),
+  );
+  const absent = data.absent.filter(([k]) => technical || !isTechnical(k));
+  const files = rows.filter((e) => !e.directory);
+  for (const e of rows) {
     const path = e.directory ? join(e.folder, e.name) : e.folder;
     const parts = path.split("/");
     for (let i = 0; i <= (path ? parts.length : 0); i++) {
@@ -277,6 +294,19 @@ export function Archive() {
     <section className="space-y-4 rounded-xl border border-slate-700 bg-[#071321] p-4 text-sm text-slate-200">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">ARCHIVIO R2</h2>
+        <button
+          className={button}
+          aria-pressed={technical}
+          onClick={() => {
+            if (technical && isTechnical(folder)) go("");
+            if (technical && isTechnical(dest)) target("");
+            select([]);
+            paginate(0);
+            setTechnical(!technical);
+          }}
+        >
+          {technical ? "Nascondi file tecnici" : "Mostra file tecnici"}
+        </button>
         <button className={button} disabled={busy} onClick={() => void run()}>
           <RefreshCw className="inline" size={16} />{" "}
           {busy ? "Sincronizzazione…" : "Aggiorna"}
@@ -430,8 +460,8 @@ export function Archive() {
           <div className="min-w-0 space-y-3">
             {tab === 4 && (
               <div className="break-all text-amber-300">
-                Riferimenti non trovati: {data.absent.length}
-                {data.absent.map(([k, r]) => (
+                Riferimenti non trovati: {absent.length}
+                {absent.map(([k, r]) => (
                   <p key={k}>
                     {k} · {r.join(", ")}
                   </p>
@@ -521,6 +551,9 @@ export function Archive() {
                       />
                     </th>
                     <th>File</th>
+                    <th>Originale</th>
+                    <th>HLS</th>
+                    <th>Qualità HLS</th>
                     <th>Dimensione / modifica</th>
                     <th>Utilizzo</th>
                   </tr>
@@ -555,10 +588,10 @@ export function Archive() {
                           className="flex items-center gap-2 text-left text-sky-300"
                           onClick={() => show(e)}
                         >
-                          {image(e) && !e.missing ? (
+                          {e.media?.thumbnail || (image(e) && !e.missing) ? (
                             <img
                               loading="lazy"
-                              src={e.url}
+                              src={e.media?.thumbnail || e.url}
                               alt=""
                               className="h-10 w-16 object-cover"
                             />
@@ -573,6 +606,42 @@ export function Archive() {
                         <small className="break-all text-slate-400">
                           {e.key}
                         </small>
+                      </td>
+                      <td className="p-2">
+                        {e.original ? (
+                          <span
+                            className={
+                              e.missing ? "text-red-300" : "text-emerald-300"
+                            }
+                          >
+                            {e.missing ? "Mancante" : "Presente"}
+                          </span>
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td className="p-2">
+                        {!e.original ? (
+                          "—"
+                        ) : e.media?.status === "PROCESSING" ||
+                          e.media?.status === "QUEUED" ? (
+                          <span className="text-amber-300">
+                            {e.media.status === "QUEUED"
+                              ? "In coda"
+                              : "In conversione"}
+                          </span>
+                        ) : e.media?.available ? (
+                          <span className="text-emerald-300">Presente</span>
+                        ) : (
+                          <span className="text-red-300">
+                            {e.media?.status === "FAILED"
+                              ? "Errore"
+                              : "Assente"}
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-2">
+                        {e.media?.qualities.join(" / ") || "—"}
                       </td>
                       <td className="p-2">
                         {size(e.bytes)}
