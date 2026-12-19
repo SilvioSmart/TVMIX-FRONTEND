@@ -227,6 +227,23 @@ a:focus-visible {
   transform: translateX(-12px);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .hero-text-curtain {
+    animation: hero-text-open 850ms cubic-bezier(.22,.7,.25,1) both;
+  }
+}
+
+@keyframes hero-text-open {
+  from {
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-2rem);
+  }
+  to {
+    clip-path: inset(0 -0.25rem 0 -0.25rem);
+    transform: translateX(0);
+  }
+}
+
 @keyframes carousel-mask-open {
   to {
     clip-path: inset(0 0 0 0);

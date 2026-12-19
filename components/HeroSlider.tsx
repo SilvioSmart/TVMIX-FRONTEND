@@ -214,35 +214,34 @@ export function HeroSlider({
       />
 
       <div className="relative z-10 flex min-h-[clamp(560px,86svh,760px)] w-full items-end px-4 pb-24 pt-24 sm:items-center sm:px-5 sm:pb-16 lg:px-6 xl:px-8">
-        <div
-          key={activeSlide.id}
-          className="max-w-[700px] animate-[carousel-mask-open_640ms_cubic-bezier(0.22,1,0.36,1)_both]"
-        >
-          <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-white/58 sm:text-sm">
-            {activeSlide.eyebrow || "TVMIX Original"}
-          </p>
-          <h1 className="max-w-[780px] text-[clamp(2rem,11vw,4.5rem)] font-black leading-[1.02] tracking-[-0.045em] text-white/88">
-            {activeSlide.title.replace(/\n/g, " ")}
-          </h1>
-          {activeSlide.subtitle ? (
-            <p className="mt-5 max-w-[670px] text-lg font-bold leading-7 text-cyan/90 sm:text-2xl sm:leading-8">
-              {activeSlide.subtitle}
+        <div className="max-w-[700px]">
+          <div key={activeSlide.id} className="hero-text-curtain">
+            <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-white/58 sm:text-sm">
+              {activeSlide.eyebrow || "TVMIX Original"}
             </p>
-          ) : null}
-          {activeSlide.description ? (
-            <p className="mt-3 max-w-[650px] text-sm leading-6 text-white/68 sm:text-base sm:leading-7">
-              {activeSlide.description}
-            </p>
-          ) : null}
+            <h1 className="max-w-[780px] text-[clamp(2rem,11vw,4.5rem)] font-black leading-[1.02] tracking-[-0.045em] text-white/88">
+              {activeSlide.title.replace(/\n/g, " ")}
+            </h1>
+            {activeSlide.subtitle ? (
+              <p className="mt-5 max-w-[670px] text-lg font-bold leading-7 text-cyan/90 sm:text-2xl sm:leading-8">
+                {activeSlide.subtitle}
+              </p>
+            ) : null}
+            {activeSlide.description ? (
+              <p className="mt-3 max-w-[650px] text-sm leading-6 text-white/68 sm:text-base sm:leading-7">
+                {activeSlide.description}
+              </p>
+            ) : null}
 
-          <div className="mt-6 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-white/55 sm:text-xs">
-            <span>{activeSlide.subtitle || "On demand"}</span>
-            <span className="text-white/28">|</span>
-            <span>Streaming</span>
-            <span className="text-white/28">|</span>
-            <span>TVMIX</span>
-            <span className="text-white/28">|</span>
-            <span>HD</span>
+            <div className="mt-6 flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-white/55 sm:text-xs">
+              <span>{activeSlide.subtitle || "On demand"}</span>
+              <span className="text-white/28">|</span>
+              <span>Streaming</span>
+              <span className="text-white/28">|</span>
+              <span>TVMIX</span>
+              <span className="text-white/28">|</span>
+              <span>HD</span>
+            </div>
           </div>
 
           <div className="mt-7 flex flex-wrap gap-3">
