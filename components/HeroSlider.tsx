@@ -214,8 +214,8 @@ export function HeroSlider({
       />
 
       <div className="relative z-10 flex min-h-[clamp(560px,86svh,760px)] w-full items-end px-4 pb-24 pt-24 sm:items-center sm:px-5 sm:pb-16 lg:px-6 xl:px-8">
-        <div className="max-w-[700px]">
-          <div key={activeSlide.id} className="hero-text-curtain">
+        <div key={activeSlide.id} className="hero-text-curtain max-w-[700px]">
+          <div>
             <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-white/58 sm:text-sm">
               {activeSlide.eyebrow || "TVMIX Original"}
             </p>

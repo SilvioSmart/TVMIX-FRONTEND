@@ -229,7 +229,7 @@ a:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-text-curtain {
-    animation: hero-text-open 850ms cubic-bezier(.22,.7,.25,1) both;
+    animation: hero-text-open 1.5s cubic-bezier(.22,.7,.25,1) backwards;
   }
 }
 
