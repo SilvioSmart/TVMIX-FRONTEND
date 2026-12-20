@@ -1,4 +1,5 @@
 "use client";
+import { alignPlayer } from "@/lib/align-player";
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -388,6 +389,7 @@ function SonicLivePlayer({
         {item.hlsUrl && !deferPlayback ? (
           <VideoPlayer
             key={playbackKey ?? item.id}
+            alignOnPlay
             src={item.hlsUrl}
             poster={item.image}
             title={item.title}
@@ -404,7 +406,10 @@ function SonicLivePlayer({
             {item.hlsUrl && deferPlayback ? (
               <button
                 type="button"
-                onClick={onStartPlayback}
+                onClick={(event) => {
+                  alignPlayer(event.currentTarget.parentElement);
+                  onStartPlayback?.();
+                }}
                 className="absolute inset-0 grid place-items-center bg-black/18 text-white/75 transition hover:bg-black/28 hover:text-white"
                 aria-label="Avvia playlist dal playhead"
               >
@@ -461,15 +466,7 @@ function SonicPlaylistFeatured({
 }) {
   const playerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!playbackKey || !playerRef.current || document.fullscreenElement) return;
-    const rect = playerRef.current.getBoundingClientRect();
-    const header = document.querySelector<HTMLElement>("header.fixed");
-    const top = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
-    if (rect.top >= top && rect.bottom <= window.innerHeight) return;
-    window.scrollBy({
-      top: rect.top - top,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-    });
+    if (playbackKey) alignPlayer(playerRef.current);
   }, [playbackKey]);
 
   if (!item) {
@@ -1398,6 +1395,7 @@ function LiveEpgModule({ module, onSelect }: { module: HomeModule; onSelect: (it
                     <VideoPlayer
                       src={item.hlsUrl}
                       poster={item.posterUrl ?? undefined}
+                      alignOnPlay
                       title={item.name}
                       vastUrl={item.vastUrl}
                       className="aspect-video"

@@ -120,6 +120,7 @@ export function Tg9PublicPage({ videos }: { videos: PublicTg9Video[] }) {
   const [index, setIndex] = useState(0);
   const [activeSubclip, setActiveSubclip] = useState<PublicTg9Subclip | null>(null);
   const [playbackKey, setPlaybackKey] = useState(0);
+  const [selectionKey, setSelectionKey] = useState(0);
   const archiveRef = useRef<HTMLDivElement | null>(null);
   const current = videos[index] ?? null;
   const selectedSubclips = useMemo(() => current?.subclips ?? [], [current]);
@@ -149,6 +150,7 @@ export function Tg9PublicPage({ videos }: { videos: PublicTg9Video[] }) {
   }
 
   function move(direction: -1 | 1) {
+    setSelectionKey(value => value + 1);
     setIndex((value) => (value + direction + videos.length) % videos.length);
     setActiveSubclip(null);
   }
@@ -161,6 +163,7 @@ export function Tg9PublicPage({ videos }: { videos: PublicTg9Video[] }) {
   }
 
   function playSubclip(subclip: PublicTg9Subclip) {
+    setSelectionKey(value => value + 1);
     setActiveSubclip(subclip);
     setPlaybackKey((value) => value + 1);
   }
@@ -180,6 +183,8 @@ export function Tg9PublicPage({ videos }: { videos: PublicTg9Video[] }) {
             <VideoPlayer
               key={`${current.id}-${activeSubclip?.id ?? "full"}-${playbackKey}`}
               src={current.videoUrl}
+              alignOnPlay
+              selectionKey={selectionKey}
               poster={current.posterUrl ?? undefined}
               title={activeSubclip?.title ?? current.title}
               vastUrl={activeSubclip?.vastUrl ?? null}
@@ -299,6 +304,7 @@ export function Tg9PublicPage({ videos }: { videos: PublicTg9Video[] }) {
               type="button"
               onClick={() => {
                 setIndex(videoIndex);
+                setSelectionKey(value => value + 1);
                 setActiveSubclip(null);
               }}
               className={`w-[260px] shrink-0 overflow-hidden rounded-2xl border bg-[#071321] text-left transition hover:border-[#22bdf3]/50 ${videoIndex === index ? "border-[#22bdf3]" : "border-white/10"}`}

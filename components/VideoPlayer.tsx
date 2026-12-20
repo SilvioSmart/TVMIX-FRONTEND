@@ -1,4 +1,5 @@
 "use client";
+import { alignPlayer } from "@/lib/align-player";
 
 import Hls from "hls.js";
 import {
@@ -12,6 +13,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type VideoPlayerProps = {
+  alignOnPlay?: boolean;
+  selectionKey?: number;
   src: string;
   poster?: string;
   title?: string;
@@ -128,6 +131,8 @@ async function resolveVastAd(vastUrl: string, depth = 0): Promise<VastAd | null>
 }
 
 export default function VideoPlayer({
+  alignOnPlay = false,
+  selectionKey,
   src,
   poster,
   title = "TVMIX Player",
@@ -140,6 +145,9 @@ export default function VideoPlayer({
   className = "",
 }: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (selectionKey) alignPlayer(containerRef.current);
+  }, [selectionKey]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const adVideoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
@@ -370,6 +378,9 @@ export default function VideoPlayer({
 
   const togglePlay = useCallback(() => {
     const adVideo = adVideoRef.current;
+    if (alignOnPlay && (adActive ? adVideo : videoRef.current)?.paused) {
+      alignPlayer(containerRef.current);
+    }
     if (adActive && adVideo) {
       if (adVideo.paused) void adVideo.play().catch(() => setControlsVisible(true));
       else adVideo.pause();
@@ -379,7 +390,7 @@ export default function VideoPlayer({
     if (!video) return;
     if (video.paused) void playVideo().catch(() => setControlsVisible(true));
     else video.pause();
-  }, [adActive, playVideo]);
+  }, [adActive, alignOnPlay, playVideo]);
 
   const openAdLanding = useCallback(() => {
     const ad = activeAdRef.current;
