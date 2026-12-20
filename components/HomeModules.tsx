@@ -459,6 +459,19 @@ function SonicPlaylistFeatured({
   playbackKey?: number;
   onSelect: (item: MediaItem) => void;
 }) {
+  const playerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!playbackKey || !playerRef.current || document.fullscreenElement) return;
+    const rect = playerRef.current.getBoundingClientRect();
+    const header = document.querySelector<HTMLElement>("header.fixed");
+    const top = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
+    if (rect.top >= top && rect.bottom <= window.innerHeight) return;
+    window.scrollBy({
+      top: rect.top - top,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }, [playbackKey]);
+
   if (!item) {
     return (
       <div className="sonicplaylist__player min-h-[300px] w-full max-w-[510px] rounded-[18px] border border-white/10 bg-white/[0.04]" />
@@ -467,7 +480,7 @@ function SonicPlaylistFeatured({
 
   return (
     <article className="sonicplaylist__player group/player w-full overflow-hidden rounded-[18px] border border-white/10 bg-[#050b14] shadow-[0_28px_80px_rgba(0,0,0,0.42)] lg:max-w-[510px]">
-      <div className="relative aspect-video w-full overflow-hidden bg-black">
+      <div ref={playerRef} className="relative aspect-video w-full overflow-hidden bg-black">
         {item.hlsUrl ? (
           <VideoPlayer key={`${item.id}-${autoPlay ? playbackKey : "manual"}`} src={item.hlsUrl} poster={item.image} title={item.title} vastUrl={item.vastUrl} autoPlay={autoPlay} />
         ) : (
